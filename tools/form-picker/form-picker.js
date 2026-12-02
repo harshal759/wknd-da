@@ -7,15 +7,13 @@ import DA_SDK from 'https://da.live/nx/utils/sdk.js';
 // ============================================
 const CONFIG = {
   // Full URL to the external forms query index
-  // formsIndexUrl: 'https://main--public-bodea-site--milandevnath-aem.aem.live/query-index-forms.json',
-  formsIndexUrl: 'https://publish-p35437-e2207568.adobeaemcloud.com/adobe/forms/af/listforms',
+  formsIndexUrl: 'https://main--edc-ue--jfoxx.aem.live/query-index-forms.json',
 
   // Filter to identify form pages in the index (set to null to show all)
   pathFilter: null,
 
   // Field mappings from your index structure
   fields: {
-    id: 'id',
     title: 'title',
     path: 'path',
     description: 'description',
@@ -83,16 +81,8 @@ function getBaseUrl() {
  * @param {string} formPath - Path to the form
  * @returns {string} Full URL
  */
-function getFormUrl(formId) {
-  const baseUrl = new URL(CONFIG.formsIndexUrl).origin;
-  // const htmlPath = formPath.replace(/\.html$/, '');
-  // return `${baseUrl}${htmlPath}.json`;
-  return `${baseUrl}/adobe/forms/af/${formId}`;
-}
-
-function getFormPreviewUrl(form) {
-  const baseUrl = new URL(CONFIG.formsIndexUrl).origin;
-  return `${baseUrl}${form.path}.html`;
+function getFormUrl(formPath) {
+  return `${getBaseUrl()}${formPath}`;
 }
 
 /**
@@ -107,17 +97,18 @@ async function fetchForms() {
   }
 
   const json = await response.json();
-  const data = json.items || [];
+  let { data } = json;
+
+  // Apply path filter if configured
+  if (CONFIG.pathFilter) {
+    data = data.filter((item) => item[CONFIG.fields.path]?.startsWith(CONFIG.pathFilter));
+  }
 
   // Normalize data structure
   return data.map((form) => ({
-    // title: form[CONFIG.fields.title] || form[CONFIG.fields.path] || 'Untitled Form',
-    // path: form[CONFIG.fields.path],
-    // description: form[CONFIG.fields.description] || '',
-     id: form.id,
-    title: form.title || 'Untitled Form',
-    path: form.path || '',
-    description: form.description || '',
+    title: form[CONFIG.fields.title] || form[CONFIG.fields.path] || 'Untitled Form',
+    path: form[CONFIG.fields.path],
+    description: form[CONFIG.fields.description] || '',
   }));
 }
 
@@ -174,7 +165,7 @@ function createFormItem(form, onClick) {
 
   previewBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    window.open(getFormPreviewUrl(form), '_blank');
+    window.open(getFormUrl(form.path), '_blank');
   });
 
   // Show/hide preview on hover
@@ -255,26 +246,16 @@ function filterForms(searchText, formsList) {
  * @param {Object} actions - DA SDK actions object
  * @param {Object} form - Selected form object
  */
+function handleFormSelect(actions, form) {
+  if (!actions?.sendHTML) {
+    showMessage('Cannot insert form: Editor not available', true);
+    return;
+  }
 
+  const formUrl = getFormUrl(form.path);
 
-async function handleFormSelect(actions, form) {
-  const formUrl = getFormUrl(form.id);
-
-  const html = `
-    <table>
-      <tbody>
-        <tr>
-          <td colspan="2"><p>form</p></td>
-        </tr>
-        <tr>
-          <td><p>Form definition</p></td>
-          <td><p><a href="${formUrl}">${formUrl}</a></p></td>
-        </tr>
-      </tbody>
-    </table>
-  `;
-
-  await actions.sendHTML(html);
+  // Insert as a link that the form block will consume
+  actions.sendHTML(`<p><a href="${formUrl}">${formUrl}</a></p>`);
   actions.closeLibrary();
 }
 
