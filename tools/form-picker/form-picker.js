@@ -254,8 +254,23 @@ function handleFormSelect(actions, form) {
 
   const formUrl = getFormUrl(form.path);
 
+    const html = `
+    <table>
+      <tbody>
+        <tr>
+          <td><p>form</p></td>
+        </tr>
+        <tr>
+          <td>
+            <p><a href="${formUrl}">${formUrl}</a></p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+
   // Insert as a link that the form block will consume
-  actions.sendHTML(`<p><a href="${formUrl}">${formUrl}</a></p>`);
+  actions.sendHTML(html);
   actions.closeLibrary();
 }
 
