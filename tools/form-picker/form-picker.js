@@ -10,7 +10,7 @@ import { fetchPlaceholders } from '../../scripts/aem.js';
 async function getFormsIndexUrl() {
   const placeholders = await fetchPlaceholders();
 
-  const formsIndexUrl = placeholders['forms-index-url'];
+  const formsIndexUrl = placeholders['formsIndexUrl'];
 
   if (!formsIndexUrl) {
     throw new Error('Forms Index URL is missing in placeholders');
