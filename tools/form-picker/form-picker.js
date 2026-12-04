@@ -1,13 +1,31 @@
 /* eslint-disable import/no-unresolved */
 
 import DA_SDK from 'https://da.live/nx/utils/sdk.js';
+import { fetchPlaceholders } from '../../scripts/aem.js';
 
 // ============================================
 // CONFIGURATION - Update these values as needed
 // ============================================
+
+async function getFormsIndexUrl() {
+  const placeholders = await fetchPlaceholders();
+
+  const formsIndexUrl = placeholders['forms-index-url'];
+
+  if (!formsIndexUrl) {
+    throw new Error('Forms Index URL is missing in placeholders');
+  }
+
+  try {
+    return new URL(formsIndexUrl).href;
+  } catch {
+    throw new Error('Invalid Forms Index URL in placeholders');
+  }
+}
+
 const CONFIG = {
   // Full URL to the external forms query index
-  formsIndexUrl: 'https://main--public-bodea-site--milandevnath-aem.aem.live/ue-to-da-forms/query-index.json',
+  formsIndexUrl: await getFormsIndexUrl(),
 
   // Filter to identify form pages in the index (set to null to show all)
   pathFilter: null,
