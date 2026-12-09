@@ -339,6 +339,7 @@ loadPage();
   if (!new URL(window.location.href).searchParams.get('dapreview')) return;
   // eslint-disable-next-line import/no-unresolved
   import('https://da.live/scripts/dapreview.js').then(({ default: daPreview }) => daPreview(loadPage));
+}());
 
 // Temporary Structured Content test
 fetch('https://da-sc.adobeaem.workers.dev/live/harshal759/wknd-da/people/saira')
@@ -360,4 +361,3 @@ fetch('https://da-sc.adobeaem.workers.dev/live/harshal759/wknd-da/people/saira')
   .catch((error) => {
     console.error('Person fetch failed:', error);
   });
-}());
