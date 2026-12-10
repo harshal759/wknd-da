@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,23 +6,38 @@
   <title>Form Picker</title>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <link rel="icon" href="data:,">
-  <!-- Adobe Clean Font (Spectrum) -->
   <link rel="stylesheet" href="https://use.typekit.net/uma8ayv.css">
   <link rel="stylesheet" href="form-picker.css">
 </head>
 <body>
   <div class="form-picker-wrapper">
+
+    <div class="panel-header">
+      <h2>Forms</h2>
+    </div>
+
     <form class="form-picker-form">
       <div class="search-container">
-        <input type="text" 
-               class="form-search" 
-               placeholder="Search forms by name..." 
-               role="searchbox" 
-               aria-label="Search forms">
+        <svg class="search-icon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m16 16 4 4"></path>
+        </svg>
+
+        <input
+          type="text"
+          class="form-search"
+          placeholder="Search forms by name"
+          role="searchbox"
+          aria-label="Search forms">
       </div>
-      
+
       <ul class="forms-list">
-        <div class="loading-state">Loading forms...</div>
+        <li class="loading-state">Loading forms...</li>
       </ul>
     </form>
 
@@ -29,17 +45,30 @@
       <div class="message-wrapper hidden">
         <div class="feedback-message"></div>
       </div>
-      
+
       <div class="button-group">
-        <button class="form-btn" 
-                type="button" 
-                title="Refresh the Forms List" 
-                role="button" 
-                aria-label="Refresh forms list">
-          Refresh
+        <button
+          class="form-btn"
+          type="button"
+          title="Refresh forms"
+          aria-label="Refresh forms list">
+
+          <svg viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M20 11a8 8 0 0 0-14.9-3"></path>
+            <path d="M5 3v5h5"></path>
+            <path d="M4 13a8 8 0 0 0 14.9 3"></path>
+            <path d="M19 21v-5h-5"></path>
+          </svg>
         </button>
       </div>
     </div>
+
   </div>
 
   <script type="module" src="form-picker.js"></script>

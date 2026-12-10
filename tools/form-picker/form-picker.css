@@ -365,3 +365,128 @@
   word-break: break-word;
   max-width: 300px;
 }
+
+
+/* Panel layout */
+.form-picker-wrapper {
+  padding: 16px 20px;
+  background: var(--spectrum-gray-50);
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* Panel heading */
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-family: var(--spectrum-font-family);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--spectrum-gray-900);
+}
+
+/* Search field */
+.search-container {
+  margin-bottom: 20px;
+}
+
+.search-icon {
+  left: 16px;
+  width: 20px;
+  height: 20px;
+  color: var(--spectrum-gray-800);
+}
+
+.form-search {
+  height: 40px;
+  padding-left: 44px;
+  padding-right: 12px;
+  border: 2px solid var(--spectrum-gray-300);
+  border-radius: 24px;
+  font-size: 14px;
+}
+
+.form-search:hover {
+  border-color: var(--spectrum-gray-500);
+}
+
+.form-search:focus {
+  border-color: var(--spectrum-blue-500);
+}
+
+/* Forms list */
+.forms-list {
+  max-height: 420px;
+  min-height: 60px;
+  border: 1px solid var(--spectrum-gray-300);
+  border-radius: 6px;
+  overflow-y: auto;
+}
+
+/* Form rows */
+.form-item {
+  min-height: 64px;
+}
+
+.form-btn-item {
+  min-height: 64px;
+  padding: 10px 16px;
+  gap: 12px;
+}
+
+.form-btn-item:hover {
+  background-color: var(--spectrum-gray-100);
+}
+
+/* Form information */
+.form-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.form-path {
+  font-size: 13px;
+  color: var(--spectrum-gray-600);
+}
+
+/* Bottom actions */
+.actions-container {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--spectrum-gray-300);
+}
+
+/* Refresh icon button */
+.form-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid var(--spectrum-gray-300);
+  color: var(--spectrum-gray-700);
+}
+
+.form-btn:hover {
+  background-color: var(--spectrum-gray-100);
+  border-color: var(--spectrum-gray-400);
+}
+
+.form-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Loading and empty states */
+.loading-state,
+.empty-state {
+  list-style: none;
+  padding: 24px 16px;
+}
