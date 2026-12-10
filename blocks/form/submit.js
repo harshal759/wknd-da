@@ -128,7 +128,7 @@ export async function handleSubmit(e, form, captcha) {
       // hide error message in case it was shown before
       form.querySelectorAll('.form-message.show').forEach((el) => el.classList.remove('show'));
 
-      if (form.dataset.source === 'sheet') {
+      if (form.dataset.source === 'sheet' || form.dataset.source === 'aem') {
         await submitDocBasedForm(form, captcha);
       }
     }
