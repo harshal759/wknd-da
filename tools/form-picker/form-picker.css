@@ -172,8 +172,8 @@ body {
 }
 
 .form-search:focus {
-  border-color: var(--spectrum-blue-500);
-  box-shadow: 0 0 0 1px var(--spectrum-blue-500);
+  border-color: rgb(38, 37, 37);
+  box-shadow: 0 0 0 1px rgb(38, 37, 37);
 }
 
 .form-search::placeholder {
