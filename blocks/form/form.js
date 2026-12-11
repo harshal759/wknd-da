@@ -515,7 +515,9 @@ export default async function decorate(block) {
     if (source === 'aem' && formDef.properties) {
       form.dataset.formpath = formDef.properties['fd:path'];
     }
+    console.log('Before replacing URL:', block.innerHTML);
     container.replaceWith(form);
+    console.log('After replacing URL:', block.innerHTML);
 
     if (block.classList.contains('asset-delivery')) { 
       console.log('Asset delivery block detected, setting up asset download functionality');
