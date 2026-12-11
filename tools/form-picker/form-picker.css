@@ -154,7 +154,7 @@ body {
 
 .form-search {
   width: 100%;
-  height: var(--spectrum-component-height-200);
+  height: var(--spectrum-component-height-100);
   padding: 0 var(--spectrum-spacing-300) 0 44px;
   border: var(--spectrum-border-width-100) solid var(--spectrum-gray-300);
   border-radius: var(--spectrum-corner-radius-full);
