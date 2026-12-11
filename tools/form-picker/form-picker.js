@@ -46,10 +46,10 @@ const ICONS = {
   </path>
   </svg>`,
   form: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" fill="currentColor">
-    <path d="M16 2H2a1 1 0 00-1 1v12a1 1 0 001 1h14a1 1 0 001-1V3a1 1 0 00-1-1zm-1 12H3V4h12z"/>
-    <rect x="4.5" y="5.5" width="5" height="1.5" rx=".5"/>
-    <rect x="4.5" y="8.25" width="9" height="1.5" rx=".5"/>
-    <rect x="4.5" y="11" width="9" height="1.5" rx=".5"/>
+    <path d="M14.5 1h-11A2.5 2.5 0 001 3.5v11A2.5 2.5 0 003.5 17h11a2.5 2.5 0 002.5-2.5v-11A2.5 2.5 0 0014.5 1zm1 13.5a1 1 0 01-1 1h-11a1 1 0 01-1-1v-11a1 1 0 011-1h11a1 1 0 011 1z"/>
+    <rect x="4.5" y="4.5" width="9" height="2" rx=".75"/>
+    <rect x="4.5" y="8" width="9" height="2" rx=".75"/>
+    <rect x="4.5" y="11.5" width="4" height="2" rx=".75"/>
   </svg>`,
   openIn: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" fill="currentColor">
     <path d="M16.5 1h-6a.5.5 0 000 1h4.793L8.146 9.146a.5.5 0 00.708.708L16 2.707V7.5a.5.5 0 001 0v-6a.5.5 0 00-.5-.5z"/>

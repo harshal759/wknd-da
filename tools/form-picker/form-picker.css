@@ -86,8 +86,18 @@ body {
   margin: 0;
   background-color: var(--spectrum-gray-50);
   font-family: var(--spectrum-font-family);
+  font-size: var(--spectrum-font-size-100);
+  font-weight: var(--spectrum-font-weight-regular);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Form controls do not inherit fonts by default; make them match the panel */
+button,
+input {
+  font-family: inherit;
+  font-size: inherit;
+  font-style: normal;
 }
 
 /* ============================================
@@ -117,11 +127,10 @@ body {
 .panel-header h2 {
   margin: 0;
   font-family: var(--spectrum-font-family);
-  font-size: var(--spectrum-font-size-400);
+  font-size: var(--spectrum-font-size-100);
   font-weight: var(--spectrum-font-weight-bold);
   line-height: var(--spectrum-line-height-200);
   color: var(--spectrum-gray-900);
-  letter-spacing: -0.01em;
 }
 
 /* ============================================
@@ -134,12 +143,12 @@ body {
 
 .search-icon {
   position: absolute;
-  left: var(--spectrum-spacing-300);
+  left: var(--spectrum-spacing-200);
   top: 50%;
   transform: translateY(-50%);
-  width: 18px;
-  height: 18px;
-  color: var(--spectrum-gray-800);
+  width: 16px;
+  height: 16px;
+  color: var(--spectrum-gray-700);
   pointer-events: none;
   display: flex;
   align-items: center;
@@ -148,36 +157,47 @@ body {
 }
 
 .search-icon svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 
+/* Text field: same look as the text fields in the Universal Editor panel */
 .form-search {
   width: 100%;
   height: var(--spectrum-component-height-100);
-  padding: 0 var(--spectrum-spacing-300) 0 44px;
-  border: var(--spectrum-border-width-100) solid var(--spectrum-gray-300);
-  border-radius: var(--spectrum-corner-radius-full);
+  padding: 0 var(--spectrum-spacing-200) 0 36px;
+  border: var(--spectrum-border-width-100) solid var(--spectrum-gray-400);
+  border-radius: var(--spectrum-corner-radius-200);
   font-family: var(--spectrum-font-family);
   font-size: var(--spectrum-font-size-100);
+  font-weight: var(--spectrum-font-weight-regular);
+  font-style: normal;
+  line-height: var(--spectrum-line-height-100);
   color: var(--spectrum-gray-900);
+  caret-color: var(--spectrum-gray-900);
   background-color: var(--spectrum-gray-50);
+  -webkit-appearance: none;
+  appearance: none;
   outline: none;
   transition: border-color var(--spectrum-animation-duration-100),
     box-shadow var(--spectrum-animation-duration-100);
 }
 
 .form-search:hover {
-  border-color: var(--spectrum-gray-500);
+  border-color: var(--spectrum-gray-600);
 }
 
 .form-search:focus {
-  border-color: rgb(38, 37, 37);
-  box-shadow: 0 0 0 1px rgb(38, 37, 37);
+  border-color: var(--spectrum-blue-600);
+  box-shadow: 0 0 0 1px var(--spectrum-blue-600);
 }
 
 .form-search::placeholder {
-  color: var(--spectrum-gray-600);
+  font-family: var(--spectrum-font-family);
+  font-size: var(--spectrum-font-size-100);
+  font-weight: var(--spectrum-font-weight-regular);
+  color: var(--spectrum-gray-700);
+  opacity: 1;
 }
 
 /* ============================================
@@ -186,12 +206,15 @@ body {
 .forms-list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: var(--spectrum-spacing-75);
   max-height: 440px;
   min-height: 80px;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spectrum-spacing-50);
   border: var(--spectrum-border-width-100) solid var(--spectrum-gray-300);
-  border-radius: var(--spectrum-corner-radius-200);
+  border-radius: var(--spectrum-corner-radius-300);
   background-color: var(--spectrum-gray-50);
 }
 
@@ -216,20 +239,19 @@ body {
 /* ============================================
    Form Item Rows
    ============================================ */
+/* Rows look like menu items: rounded, gray highlight on hover */
 .form-item {
   display: flex;
   align-items: center;
-  border-bottom: var(--spectrum-border-width-100) solid var(--spectrum-gray-200);
+  flex-shrink: 0;
+  border-radius: var(--spectrum-corner-radius-100);
   transition: background-color var(--spectrum-animation-duration-100);
   position: relative;
 }
 
-.form-item:last-child {
-  border-bottom: none;
-}
-
-.form-item:hover {
-  background-color: var(--spectrum-gray-100);
+.form-item:hover,
+.form-item:focus-within {
+  background-color: var(--spectrum-gray-200);
 }
 
 .form-btn-item {
@@ -238,14 +260,15 @@ body {
   gap: var(--spectrum-spacing-200);
   flex: 1;
   min-width: 0;
-  padding: var(--spectrum-spacing-200) var(--spectrum-spacing-300);
+  padding: var(--spectrum-spacing-100) var(--spectrum-spacing-200);
   border: none;
   background: transparent;
   cursor: pointer;
   text-align: left;
   font-family: var(--spectrum-font-family);
+  font-size: var(--spectrum-font-size-100);
   color: var(--spectrum-gray-900);
-  min-height: 56px;
+  min-height: 48px;
   transition: background-color var(--spectrum-animation-duration-100);
 }
 
@@ -256,12 +279,15 @@ body {
   border-radius: var(--spectrum-corner-radius-100);
 }
 
-/* Form Icon - Spectrum Workflow Icon */
+/* Form Icon - small bordered tile, like the component icon at the top of the editor panel */
 .form-icon {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  color: var(--spectrum-gray-700);
+  width: var(--spectrum-component-height-100);
+  height: var(--spectrum-component-height-100);
+  border: var(--spectrum-border-width-100) solid var(--spectrum-gray-300);
+  border-radius: var(--spectrum-corner-radius-200);
+  background-color: var(--spectrum-gray-50);
+  color: var(--spectrum-gray-800);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -284,7 +310,7 @@ body {
 
 .form-title {
   font-size: var(--spectrum-font-size-100);
-  font-weight: var(--spectrum-font-weight-bold);
+  font-weight: var(--spectrum-font-weight-regular);
   color: var(--spectrum-gray-900);
   white-space: nowrap;
   overflow: hidden;
@@ -348,25 +374,23 @@ body {
   width: var(--spectrum-component-height-100);
   height: var(--spectrum-component-height-100);
   padding: 0;
-  border: var(--spectrum-border-width-100) solid var(--spectrum-gray-300);
-  border-radius: var(--spectrum-corner-radius-100);
-  background-color: var(--spectrum-gray-50);
+  border: none;
+  border-radius: var(--spectrum-corner-radius-200);
+  background-color: var(--spectrum-gray-200);
   color: var(--spectrum-gray-800);
   cursor: pointer;
   transition: background-color var(--spectrum-animation-duration-100),
-    border-color var(--spectrum-animation-duration-100),
     color var(--spectrum-animation-duration-100);
   flex-shrink: 0;
 }
 
 .form-btn:hover {
-  background-color: var(--spectrum-gray-100);
-  border-color: var(--spectrum-gray-400);
+  background-color: var(--spectrum-gray-300);
   color: var(--spectrum-gray-900);
 }
 
 .form-btn:active {
-  background-color: var(--spectrum-gray-200);
+  background-color: var(--spectrum-gray-400);
 }
 
 .form-btn:focus-visible {
