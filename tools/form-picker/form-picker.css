@@ -188,8 +188,8 @@ input {
 }
 
 .form-search:focus {
-  border-color: var(--spectrum-blue-600);
-  box-shadow: 0 0 0 1px var(--spectrum-blue-600);
+  border-color: var(--spectrum-gray-800);
+  box-shadow: 0 0 0 1px var(--spectrum-gray-800);
 }
 
 .form-search::placeholder {
