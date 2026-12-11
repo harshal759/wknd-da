@@ -516,7 +516,12 @@ export default async function decorate(block) {
       form.dataset.formpath = formDef.properties['fd:path'];
     }
     console.log('Before replacing URL:', block.innerHTML);
-    container.replaceWith(form);
+    const parent = container.closest('p');
+if (parent) {
+  parent.replaceWith(form);
+} else {
+  container.replaceWith(form);
+};
     console.log('After replacing URL:', block.innerHTML);
 
     if (block.classList.contains('asset-delivery')) { 
