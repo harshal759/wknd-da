@@ -453,6 +453,11 @@ export async function fetchForm(pathname) {
 let deliverableAsset = null;
 
 export default async function decorate(block) {
+  console.log('FORM BLOCK DECORATE CALLED');
+  console.log('Block classes:', block.className);
+  console.log('Edit mode:', block.classList.contains('edit-mode'));
+  console.log('Current block HTML:', block.innerHTML);
+
   let container = block.querySelector('a[href]');
   if (block.classList.contains('asset-delivery')) { 
     // If the block is an asset delivery block, we need to handle it differently 
