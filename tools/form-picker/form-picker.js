@@ -55,17 +55,8 @@ const ICONS = {
     <path d="M16.5 1h-6a.5.5 0 000 1h4.793L8.146 9.146a.5.5 0 00.708.708L16 2.707V7.5a.5.5 0 001 0v-6a.5.5 0 00-.5-.5z"/>
     <path d="M14 10.5v4a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 012 14.5v-9A1.5 1.5 0 013.5 4h4a.5.5 0 000-1h-4A2.5 2.5 0 001 5.5v9A2.5 2.5 0 003.5 17h9a2.5 2.5 0 002.5-2.5v-4a.5.5 0 00-1 0z"/>
   </svg>`,
-  refresh: `<svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round">
-    <path d="M20 11a8 8 0 0 0-14.9-3"></path>
-    <path d="M5 3v5h5"></path>
-    <path d="M4 13a8 8 0 0 0 14.9 3"></path>
-    <path d="M19 21v-5h-5"></path>
+  refresh: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" fill="currentColor">
+    <path d="M16.5 9A7.5 7.5 0 119 1.5V.25a.25.25 0 01.403-.197l2.5 2a.25.25 0 010 .394l-2.5 2A.25.25 0 019 4.25V3a6 6 0 106 6 .75.75 0 011.5 0z"></path>
   </svg>`,
   alertCircle: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" fill="currentColor">
     <path d="M9 1a8 8 0 108 8 8 8 0 00-8-8zm0 14.5a6.5 6.5 0 116.5-6.5A6.508 6.508 0 019 15.5z"/>
