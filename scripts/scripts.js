@@ -390,9 +390,7 @@ function loadDelayed() {
 
 async function loadPage() {
   window.wbgData ||= {};
-
   applyTheme(); // not awaited: it must not hold up rendering, and it handles its own errors
-
   await loadEager(document);
   await loadLazy(document);
   loadDelayed();
@@ -405,3 +403,5 @@ loadPage();
   // eslint-disable-next-line import/no-unresolved
   import('https://da.live/scripts/dapreview.js').then(({ default: daPreview }) => daPreview(loadPage));
 }());
+
+
