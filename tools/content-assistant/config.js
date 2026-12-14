@@ -1,5 +1,5 @@
 /*
- * Extension-wide constants for the DA Demo Pilot library plugin.
+ * Extension-wide constants for the DA Content Assistant library plugin.
  */
 
 // Scraper backend — LiveDemos split into two hosts since the original UE
@@ -14,16 +14,16 @@ export const LIVEDEMOS_ASSETS_PATH = '/api/assets';
 
 // Deployed Adobe I/O Runtime action URLs — kept/added backend actions (all
 // operate on the AEM Assets HTTP API, not CRX/JCR). Deployed via
-// `aio app deploy` to the DAdemopilotEXT / Production workspace.
-export const UPLOAD_TO_DAM_ACTION_URL = 'https://3635370-966fuchsiacentipede.adobeioruntime.net/api/v1/web/demo-pilot/upload-to-dam';
-export const ENSURE_IMPORT_FOLDER_ACTION_URL = 'https://3635370-966fuchsiacentipede.adobeioruntime.net/api/v1/web/demo-pilot/ensure-import-folder';
+// `aio app deploy` to the DAContentAssistantEXT / Production workspace.
+export const UPLOAD_TO_DAM_ACTION_URL = 'https://3635370-966fuchsiacentipede.adobeioruntime.net/api/v1/web/content-assistant/upload-to-dam';
+export const ENSURE_IMPORT_FOLDER_ACTION_URL = 'https://3635370-966fuchsiacentipede.adobeioruntime.net/api/v1/web/content-assistant/ensure-import-folder';
 // Fetches a DAM asset's bytes server-side (Bearer-token auth against AEM
 // Author) and returns them base64-encoded with CORS headers — needed because
 // browser <img>/fetch() against a bare DAM repo path resolves against the
 // wrong origin (the DA site's own delivery domain, not the AEM instance) and,
 // even pointed at the right host, Author isn't generally CORS-open to
 // arbitrary browser origins. See lib/clipboard.js.
-export const GET_DAM_ASSET_ACTION_URL = 'https://3635370-966fuchsiacentipede.adobeioruntime.net/api/v1/web/demo-pilot/get-dam-asset';
+export const GET_DAM_ASSET_ACTION_URL = 'https://3635370-966fuchsiacentipede.adobeioruntime.net/api/v1/web/content-assistant/get-dam-asset';
 // Fetches an arbitrary scraped-site image URL server-side and returns it
 // base64-encoded with CORS headers — needed because a browser fetch() of
 // that URL is blocked whenever the source site omits CORS headers on its
@@ -40,6 +40,12 @@ export const FETCH_IMAGE_ACTION_URL = 'https://675172-referencedemopartner-stage
 // Find it in Adobe Developer Console for the AEM environment. Optional: the
 // kept action only sends the header when this is non-empty.
 export const AEM_ORG_ID = '';
+
+// IMS Client ID ("API Key") for the embedded AEM Assets Selector widget's own
+// API calls. Separate from the DA plugin's bearer token. Sites can also supply
+// this via the DA config row `aem.assetSelectorApiKey`; this constant is only a
+// fallback when that row is absent.
+export const AEM_ASSET_SELECTOR_API_KEY = '';
 
 // DA Admin API origin (Source / List APIs).
 export const DA_ADMIN_ORIGIN = 'https://admin.da.live';
@@ -60,7 +66,7 @@ export const THEMES_FOLDER = '/themes';
 
 // Scraped-texts cache — a plain JSON doc under a hidden project folder
 // (mirrors the old /var/text-storage/{slug} JCR node, minus JCR).
-export const TEXTS_PATH = '/.da/demo-pilot/texts.json';
+export const TEXTS_PATH = '/.da/content-assistant/texts.json';
 
 // Root folder (in this DA site, via the Source API) that scraped images are
 // written into, one subfolder per scraped site's hostname — see
@@ -81,7 +87,7 @@ export const CATALOG_SHEET_NAME = 'data';
 // THEMES_FOLDER flow above (built for the UE-based site, kept as-is here).
 export const THEMES_ASSETS_FOLDER = '/assets/themes';
 
-// Site placeholders sheet (key/value rows) — same file tools/invoke-service
+// Site placeholders sheet (key/value rows) — same file tools/task-management
 // reads for "external-service-url" etc. lib/placeholders.js upserts the
 // "theme" key here to point at the brand-theme doc an author picked.
 export const PLACEHOLDERS_PATH = '/config/placeholders.json';

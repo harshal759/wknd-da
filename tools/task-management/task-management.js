@@ -86,12 +86,39 @@ const AIO_WF_ACTION_ENDPOINT = 'https://675172-referencedemopartner-stage.adobei
 async function fetchWorkfrontConfig(org, repo) {
   const lookup = await fetchPlaceholderLookup(org, repo);
   const instance = (lookup['workfront-instance-url'] || '').replace(/\/+$/, '');
-  if (!instance) return { instance: '', tasksUrl: '', actionUrl: '' };
+  if (!instance) {
+    return {
+      instance: '', tasksUrl: '', actionUrl: '', experienceOrg: '', solutionOrg: '',
+    };
+  }
+
+  let instanceSlug = '';
+  try {
+    instanceSlug = new URL(instance).hostname.split('.')[0] || '';
+  } catch (e) {
+    instanceSlug = '';
+  }
+
+  const experienceOrg = (lookup['workfront-experience-org'] || instanceSlug || '').replace(/^@/, '');
+  const solutionOrg = lookup['workfront-experience-solution-org'] || (experienceOrg ? `so:${experienceOrg}-Production` : '');
+
   return {
     instance,
     tasksUrl: `${instance}${WORKFRONT_TASKS_SEARCH_PATH}`,
     actionUrl: `${instance}${WORKFRONT_TASK_ACTION_PATH}`,
+    experienceOrg,
+    solutionOrg,
   };
+}
+
+function buildWorkfrontProjectUiUrl(config, projectId) {
+  if (!config?.experienceOrg || !config?.solutionOrg || !projectId) return '';
+  return `https://experience.adobe.com/#/@${config.experienceOrg}/${config.solutionOrg}/workfront/project/${projectId}/tasks`;
+}
+
+function buildWorkfrontTaskUiUrl(config, taskId) {
+  if (!config?.experienceOrg || !config?.solutionOrg || !taskId) return '';
+  return `https://experience.adobe.com/#/@${config.experienceOrg}/${config.solutionOrg}/workfront/task/${taskId}`;
 }
 
 // Resolve a Workfront user ID from an email address.
@@ -119,7 +146,7 @@ const WORKFRONT_TASK_FIELDS = [
   'ID', 'name', 'status', 'percentComplete', 'priority', 'priorityColor', 'condition',
   'plannedStartDate', 'plannedCompletionDate', 'commitDate', 'canStart', 'isReady',
   'isStatusComplete', 'hasDocuments', 'hasNotes', 'hasMessages',
-  'workRequired', 'taskNumber', 'URL', 'project:name', 'assignedTo:name', 'assignedToID', 'objCode',
+  'workRequired', 'taskNumber', 'URL', 'project:name', 'projectID', 'assignedTo:name', 'assignedToID', 'objCode',
 ].join(',');
 
 // Workfront dates look like "2026-08-07T09:00:00:000-0700" — show just the date part.
@@ -131,7 +158,33 @@ function formatTaskDate(value) {
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-async function fetchWorkfrontTasks(url, assignedToId, token) {
+function parseTaskDateToMs(value) {
+  if (!value) return 0;
+  const ms = Date.parse(String(value).slice(0, 10));
+  return Number.isNaN(ms) ? 0 : ms;
+}
+
+function getTaskSortDateMs(task) {
+  return parseTaskDateToMs(task.plannedStartDate)
+    || parseTaskDateToMs(task.plannedCompletionDate)
+    || parseTaskDateToMs(task.commitDate);
+}
+
+function toNumberOrZero(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function getStatusSortRank(status) {
+  const s = (status || '').toUpperCase();
+  if (s === 'NEW') return 0;
+  if (s === 'INP') return 1;
+  if (s === 'CPL') return 3;
+  if (s === 'REJ') return 4;
+  return 2;
+}
+
+async function fetchWorkfrontTasks(url, assignedToId, token, config = {}) {
   const target = new URL(AIO_WF_ACTION_ENDPOINT);
   target.searchParams.set('url', url);
   target.searchParams.set('method', 'GET');
@@ -145,12 +198,25 @@ async function fetchWorkfrontTasks(url, assignedToId, token) {
 
   const json = await resp.json();
   const rows = json.data || [];
-  return rows.map((row) => ({
+  const tasks = rows.map((row) => ({
     ...row,
     id: row.ID,
+    projectId: row.projectID || row.project?.ID || '',
     status: (row.status || '').toUpperCase(),
     statusLabel: row.status || '',
+    taskUiUrl: buildWorkfrontTaskUiUrl(config, row.ID) || row.URL || '',
+    projectUiUrl: buildWorkfrontProjectUiUrl(config, row.projectID || row.project?.ID || ''),
   }));
+
+  tasks.sort((a, b) => {
+    const byDate = getTaskSortDateMs(b) - getTaskSortDateMs(a);
+    if (byDate !== 0) return byDate;
+    const byStatus = getStatusSortRank(a.status) - getStatusSortRank(b.status);
+    if (byStatus !== 0) return byStatus;
+    return toNumberOrZero(b.taskNumber) - toNumberOrZero(a.taskNumber);
+  });
+
+  return tasks;
 }
 
 async function updateWorkfrontTask(url, task, action, token) {
@@ -196,7 +262,7 @@ async function fetchUserProfile(token) {
     };
   } catch (e) {
     // eslint-disable-next-line no-console
-    console.warn('[invoke-service] Failed to fetch user profile:', e);
+    console.warn('[task-management] Failed to fetch user profile:', e);
     return { userName: '', userEmail: '' };
   }
 }
@@ -234,17 +300,17 @@ function buildAemPageUrl(org, repo, path) {
 
 async function invokeExternalService(token, context) {
   // eslint-disable-next-line no-console
-  console.log('[invoke-service] DA SDK context →', JSON.stringify(context, null, 2));
+  console.log('[task-management] DA SDK context →', JSON.stringify(context, null, 2));
 
   const { org, repo, path } = resolveOrgRepo(context);
   // eslint-disable-next-line no-console
-  console.log('[invoke-service] Resolved →', { org, repo, path });
+  console.log('[task-management] Resolved →', { org, repo, path });
 
   const [profile, config] = await Promise.all([
     fetchUserProfile(token),
     fetchPlaceholders(org, repo).catch((err) => {
       // eslint-disable-next-line no-console
-      console.warn('[invoke-service] Placeholders fetch failed:', err);
+      console.warn('[task-management] Placeholders fetch failed:', err);
       return { externalServiceUrl: '', externalServicePayload: '' };
     }),
   ]);
@@ -262,7 +328,7 @@ async function invokeExternalService(token, context) {
       resolvedPayload = JSON.parse(config.externalServicePayload);
     } catch (e) {
       // eslint-disable-next-line no-console
-      console.warn('[invoke-service] Failed to parse custom payload, using default:', e);
+      console.warn('[task-management] Failed to parse custom payload, using default:', e);
     }
   }
 
@@ -279,7 +345,7 @@ async function invokeExternalService(token, context) {
   resolvedPayload.aemPageUrl = buildAemPageUrl(org, repo, path);
 
   // eslint-disable-next-line no-console
-  console.log('[invoke-service] Calling service →', resolvedUrl);
+  console.log('[task-management] Calling service →', resolvedUrl);
 
   const resp = await fetch(resolvedUrl, {
     method: 'POST',
@@ -344,7 +410,7 @@ function taskProgressLabel(task) {
 
 /* ── Lit component ───────────────────────────────────────────────────── */
 
-class RefDemoInvokeService extends LitElement {
+class RefDemoTaskManagement extends LitElement {
   static properties = {
     token: { attribute: false },
     context: { attribute: false },
@@ -401,7 +467,8 @@ class RefDemoInvokeService extends LitElement {
 
   // eslint-disable-next-line class-methods-use-this
   openTask(task) {
-    if (task.URL) window.open(task.URL, '_blank', 'noopener');
+    const targetUrl = task.taskUiUrl || task.URL;
+    if (targetUrl) window.open(targetUrl, '_blank', 'noopener');
   }
 
   connectedCallback() {
@@ -441,7 +508,7 @@ class RefDemoInvokeService extends LitElement {
       this._message = 'The external service executed successfully.';
     } catch (err) {
       // eslint-disable-next-line no-console
-      console.error('[invoke-service] Error:', err);
+      console.error('[task-management] Error:', err);
       this._isSuccess = false;
       this._message = err.message || 'An unexpected error occurred.';
     }
@@ -471,11 +538,11 @@ class RefDemoInvokeService extends LitElement {
       }
       const userId = await fetchWorkfrontUserId(cfg.instance, profile.userEmail, this.token);
       if (!userId) throw new Error(`No Workfront user found for ${profile.userEmail}.`);
-      this._tasks = await fetchWorkfrontTasks(cfg.tasksUrl, userId, this.token);
+      this._tasks = await fetchWorkfrontTasks(cfg.tasksUrl, userId, this.token, cfg);
       this._tasksState = 'loaded';
     } catch (err) {
       // eslint-disable-next-line no-console
-      console.error('[invoke-service] Tasks error:', err);
+      console.error('[task-management] Tasks error:', err);
       this._tasksError = err.message || 'Failed to load tasks.';
       this._tasksState = 'error';
     }
@@ -499,7 +566,7 @@ class RefDemoInvokeService extends LitElement {
       await this.loadTasks(); // refresh after a successful transition
     } catch (err) {
       // eslint-disable-next-line no-console
-      console.error('[invoke-service] Task action error:', err);
+      console.error('[task-management] Task action error:', err);
       this._tasksError = err.message || 'Failed to update task.';
       this._tasksState = 'error';
     } finally {
@@ -511,15 +578,15 @@ class RefDemoInvokeService extends LitElement {
 
   renderConfirm() {
     return html`
-      <div class="invoke-service-panel">
-        <p class="invoke-service-message">
+      <div class="task-management-panel">
+        <p class="task-management-message">
           Invoke the external service for this document?
           <span class="info-tip" tabindex="0" role="button" aria-label="Endpoint configuration info">
             ${ACTION_ICONS.info()}
             <span class="info-tip-bubble" role="tooltip">Submission endpoint can be configured in the placeholders file with key : external-service-url</span>
           </span>
         </p>
-        <div class="invoke-service-actions">
+        <div class="task-management-actions">
           <sl-button class="secondary" @click=${this.close}>Cancel</sl-button>
           <sl-button ?disabled=${!this._serviceUrl} @click=${this.run}>Confirm</sl-button>
         </div>
@@ -528,13 +595,13 @@ class RefDemoInvokeService extends LitElement {
 
   renderResult() {
     return html`
-      <div class="invoke-service-panel">
-        <div class="invoke-service-result">
-          <div class="invoke-service-icon">${this._isSuccess ? iconSuccess() : iconFailure()}</div>
-          <p class="invoke-service-label">${this._isSuccess ? 'Success' : 'Failed'}</p>
-          <p class="invoke-service-detail">${this._message}</p>
+      <div class="task-management-panel">
+        <div class="task-management-result">
+          <div class="task-management-icon">${this._isSuccess ? iconSuccess() : iconFailure()}</div>
+          <p class="task-management-label">${this._isSuccess ? 'Success' : 'Failed'}</p>
+          <p class="task-management-detail">${this._message}</p>
         </div>
-        <div class="invoke-service-actions">
+        <div class="task-management-actions">
           <sl-button @click=${this.close}>Close</sl-button>
         </div>
       </div>`;
@@ -542,13 +609,13 @@ class RefDemoInvokeService extends LitElement {
 
   renderNoAccess() {
     return html`
-      <div class="invoke-service-panel">
-        <div class="invoke-service-result">
-          <div class="invoke-service-icon">${iconFailure()}</div>
-          <p class="invoke-service-label">Access denied</p>
-          <p class="invoke-service-detail">You do not have permission to run this extension. Please contact an Adobe administrator if you believe this is a mistake.</p>
+      <div class="task-management-panel">
+        <div class="task-management-result">
+          <div class="task-management-icon">${iconFailure()}</div>
+          <p class="task-management-label">Access denied</p>
+          <p class="task-management-detail">You do not have permission to run this extension. Please contact an Adobe administrator if you believe this is a mistake.</p>
         </div>
-        <div class="invoke-service-actions">
+        <div class="task-management-actions">
           <sl-button @click=${this.close}>Close</sl-button>
         </div>
       </div>`;
@@ -558,10 +625,10 @@ class RefDemoInvokeService extends LitElement {
     switch (this._view) {
       case 'loading':
         return html`
-          <div class="invoke-service-panel">
-            <div class="invoke-service-loading">
+          <div class="task-management-panel">
+            <div class="task-management-loading">
               <div class="spinner" aria-hidden="true"></div>
-              <p class="invoke-service-message">Executing external service…</p>
+              <p class="task-management-message">Executing external service…</p>
             </div>
           </div>`;
       case 'result':
@@ -575,6 +642,14 @@ class RefDemoInvokeService extends LitElement {
   renderTask(task) {
     const busy = this._busyTaskId === task.id;
     const project = task.project?.name;
+    const taskUrl = task.taskUiUrl || task.URL;
+    const projectUrl = task.projectUiUrl;
+    let projectContent = nothing;
+    if (project) {
+      projectContent = projectUrl
+        ? html`<a class="task-project-link task-project" href=${projectUrl} target="_blank" rel="noopener noreferrer" title=${project}>${project}</a>`
+        : html`<span class="task-project" title=${project}>${project}</span>`;
+    }
     const due = formatTaskDate(task.plannedCompletionDate || task.commitDate);
     const overdue = isTaskOverdue(task);
     const pct = Math.round(task.percentComplete || 0);
@@ -582,7 +657,9 @@ class RefDemoInvokeService extends LitElement {
     return html`
       <li class="task">
         <div class="task-head">
-          <p class="task-name" title=${task.name}>${task.name}</p>
+          ${taskUrl
+    ? html`<a class="task-name-link" href=${taskUrl} target="_blank" rel="noopener noreferrer" title=${task.name}><span class="task-name">${task.name}</span></a>`
+    : html`<p class="task-name" title=${task.name}>${task.name}</p>`}
           <div class="task-actions">
             ${busy
     ? html`<div class="spinner" aria-hidden="true"></div>`
@@ -596,13 +673,11 @@ class RefDemoInvokeService extends LitElement {
                   aria-label=${a.label}
                   ?disabled=${disabled}
                   @click=${() => { if (!disabled) this.runTaskAction(task, a); }}>${ACTION_ICONS[a.icon]()}</button>`;
-  })}
-              ${task.URL ? html`
-                <button class="icon-btn" title="Open in Workfront" aria-label="Open in Workfront" @click=${() => this.openTask(task)}>${ACTION_ICONS.external()}</button>` : nothing}`}
+  })}`}
           </div>
         </div>
         <div class="task-sub">
-          ${project ? html`<span class="task-project" title=${project}>${project}</span>` : nothing}
+          ${projectContent}
           <span class="task-status status-${statusClass}">${task.statusLabel || task.status || '—'}</span>
         </div>
         <div class="task-foot">
@@ -621,26 +696,26 @@ class RefDemoInvokeService extends LitElement {
     switch (this._tasksState) {
       case 'loading':
         return html`
-          <div class="invoke-service-panel">
-            <div class="invoke-service-loading">
+          <div class="task-management-panel">
+            <div class="task-management-loading">
               <div class="spinner" aria-hidden="true"></div>
-              <p class="invoke-service-message">Loading tasks…</p>
+              <p class="task-management-message">Loading tasks…</p>
             </div>
           </div>`;
       case 'error':
         return html`
-          <div class="invoke-service-panel">
-            <div class="invoke-service-result">
-              <div class="invoke-service-icon">${iconFailure()}</div>
-              <p class="invoke-service-detail">${this._tasksError}</p>
+          <div class="task-management-panel">
+            <div class="task-management-result">
+              <div class="task-management-icon">${iconFailure()}</div>
+              <p class="task-management-detail">${this._tasksError}</p>
             </div>
-            <div class="invoke-service-actions">
+            <div class="task-management-actions">
               <sl-button @click=${this.loadTasks}>Retry</sl-button>
             </div>
           </div>`;
       case 'loaded': {
         if (!this._tasks.length) {
-          return html`<div class="invoke-service-panel"><p class="invoke-service-message">No tasks assigned to you.</p></div>`;
+          return html`<div class="task-management-panel"><p class="task-management-message">No tasks assigned to you.</p></div>`;
         }
         const tasks = this.filteredTasks;
         const stats = this.taskStats;
@@ -662,7 +737,7 @@ class RefDemoInvokeService extends LitElement {
               @input=${(e) => { this._taskQuery = e.target.value; }} />
             ${tasks.length
     ? html`<ul class="task-list">${tasks.map((t) => this.renderTask(t))}</ul>`
-    : html`<p class="invoke-service-message">No tasks match “${this._taskQuery}”.</p>`}
+    : html`<p class="task-management-message">No tasks match “${this._taskQuery}”.</p>`}
           </div>`;
       }
       default:
@@ -695,14 +770,14 @@ class RefDemoInvokeService extends LitElement {
   }
 }
 
-customElements.define('refdemo-invoke-service', RefDemoInvokeService);
+customElements.define('refdemo-task-management', RefDemoTaskManagement);
 
 /* ── Init ────────────────────────────────────────────────────────────── */
 
 (async function init() {
   const { context, token, actions } = await DA_SDK;
 
-  const cmp = document.createElement('refdemo-invoke-service');
+  const cmp = document.createElement('refdemo-task-management');
   cmp.token = token;
   cmp.context = context;
   cmp.onClose = () => actions.closeLibrary();
